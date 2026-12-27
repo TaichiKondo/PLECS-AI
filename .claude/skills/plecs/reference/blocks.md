@@ -47,6 +47,9 @@ INDEX.md の端子情報は「その番号が入力側・出力側で使われ�
 | `ZeroOrderHold` | 1：入力、2：出力 | `Ts`（サンプル周期） | 試験 |
 | `Continuous_PID_Controller` | 1：偏差入力、2：出力 | `cont_type`（3がPI）、`kp`、`ki`、`up_limit`、`low_limit`（`inf` 可）、`aw_method`（1がなし、2がBack-calculation）、`kbc`、`x0` | 実例 |
 | `Discrete_PID_Controller` | 1：偏差入力、2：出力（連続版と同じなので `swap_block` で差し替えられる） | 連続版と同じ（`cont_type`、`kp`、`ki`、リミット、`aw_method`、`kbc`）に加えて、`t_sample`（サンプリング周期）、`int_method`（1：前進オイラー、2：後退オイラー、3：台形則） | 試験・実例 |
+| `Delay` | 1：入力、2：出力 | `N`（遅らせるサンプル数）、`X0`（最初の出力）、`Ts` | 実例（super_cap_sim_v3。N=1 で1サンプル前の値と完全に一致） |
+| `DiscreteTransferFunction` | 1：入力、2：出力 | `Numerator`、`Denominator`（zの降べき）、`Ts`、`X0`（内部状態の初期値）。後退差分の一次LPFは `[k 0]`／`[1 k-1]` で、出力をy0から始めるには `X0` を `y0/k` にする | 実例（同上。漸化式と完全に一致） |
+| `MinMax` | 1：出力、2以降：入力 | `Operation`（1：最小、2：最大）、`Inputs`（入力数） | 実例（同上） |
 | `Turn_on_Delay` | 1：入力、2：出力（3：外部の遅れ時間。設定で現れる。未試験） | `T_d`（立ち上がりだけを遅らせる時間） | 試験 |
 | `Moving_Average` | 1：出力、2：入力 | `T_period`、`buffer_size`、`x0` | 実例 |
 | `PeriodicAverage` | 1：出力、2：入力 | `T_average`（平均をとる周期） | 試験 |
@@ -62,7 +65,7 @@ INDEX.md の端子情報は「その番号が入力側・出力側で使われ�
 | `Goto` | 1：入力 | `Tag` | 実例 |
 | `From` | 1：出力 | `Tag` | 実例 |
 | `Output` | 1：入力 | `Index`（ポート番号）、`Width`（-1がauto） | 実例 |
-| `Scope` | 1以降：入力（軸の順） | `Axes`（軸の数。Parameterではなく直下の項目） | 実例（3軸） |
+| `Scope` | 1以降：入力（軸の順） | `Axes`（軸の数。Parameterではなく直下の項目） | 実例（3軸、5軸。5軸は `Axis` と `Fourier` の中の `Axis` も5個にし、`Frame` を `[-15, -30; 15, 30]` にした） |
 
 ### 電気
 
@@ -125,6 +128,7 @@ INDEX.md の端子情報は「その番号が入力側・出力側で使われ�
 
 ## 使うときの注意
 
+- **`Discrete_PID_Controller` の外部リミットは使い方が分かっていない。** `ex_sat` を2にして端子3〜12の2つに上限・下限を入れる全組み合わせを試したが、どれも制限が掛からなかった（端子6は出力に足し算された）。可変リミットのPIは `Sum`、`MinMax`、`Gain`、`Delay` で組んだ（super_cap_sim_v3 のAPR）。
 - **パラメータの値は必ず上書きする。** カタログの記述には、取り込み元のモデルでの値がそのまま入っている。195種類のうち67種類は、取り込み元のデモの変数を参照している（例：`RateLimiter` の `1/tr`）。上書きしないと、PLECSが「変数が未定義」で止まる。`plecs_ai.check` はこれを検出できない。
 - **端子が設定で増減するブロックがある。** `Integrator` の外部リセット、`Turn_on_Delay` の外部の遅れ時間など、パラメータで端子が現れるものは、そのパラメータを変えたときの端子番号を試験で確かめてから使う。
 - **選択肢のパラメータの番号は推測しない。** 試験で確かめるか、PLECS上で設定を変えた同じブロックを見本に並べて保存し、ファイル上の値を比べる。
@@ -163,4 +167,4 @@ INDEX.md の端子情報は「その番号が入力側・出力側で使われ�
 
 デモから取り込み済みで、試験がまだのもの。電力変換でよく使いそうな順に挙げる。
 
-`Delay`、`DiscreteTransferFunction`、`PulseGenerator`、`Relay`、`Abs`、`MinMax`、`Signum`、`Function`、`Math`、`Lookup1D`、`Offset`、`SignalSelector`、`Memory`、`EdgeDetection`、`Igbt`、`IgbtWithDiode`、`Mosfet`、`Thyristor`、`ACVoltageSource`、`DCCurrentSource`、`Transformer`、`MutInductor`、`ThreePhaseVoltageSource`、`ThreePhaseMeter`、`Space_Vector_PWM`、`Sawtooth_PWM`、`Blanking_Time`、`Single_Phase_PLL`、`Three_Phase_PLL`、`Inertia`、熱モデル（`HeatSink`、`ThermalResistor` など）。
+`PulseGenerator`、`Relay`、`Abs`、`Signum`、`Function`、`Math`、`Lookup1D`、`Offset`、`SignalSelector`、`Memory`、`EdgeDetection`、`Igbt`、`IgbtWithDiode`、`Mosfet`、`Thyristor`、`ACVoltageSource`、`DCCurrentSource`、`Transformer`、`MutInductor`、`ThreePhaseVoltageSource`、`ThreePhaseMeter`、`Space_Vector_PWM`、`Sawtooth_PWM`、`Blanking_Time`、`Single_Phase_PLL`、`Three_Phase_PLL`、`Inertia`、熱モデル（`HeatSink`、`ThermalResistor` など）。
